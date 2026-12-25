@@ -5,12 +5,10 @@
 </picture></p>
 <!-- /header -->
 
-<p align="right"><a href="https://www.github.com/ReginaKirana"><picture>
+<p><a href="https://www.github.com/ReginaKirana"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/button-replay-dark.svg">
-  <img src="assets/button-replay-light.svg" height="30" alt="Replay the sky">
-</picture></a></p>
-
-I build apps, and I teach computers to see, listen and read.
+  <img src="assets/button-replay-light.svg" align="right" height="24" alt="Replay the sky">
+</picture></a>I build apps, and I teach computers to see, listen and read.</p>
 
 ## Projects
 
