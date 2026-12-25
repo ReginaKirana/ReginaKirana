@@ -1,0 +1,39 @@
+name: update moons
+
+on:
+  schedule:
+    - cron: "17 17 * * *" # every day at 00:17 in Jakarta
+  workflow_dispatch: # the "Run workflow" button
+  push: # also right after the scripts change, so the first run starts by itself
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/moons.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: moons
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Draw the moons from today's contributions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/update_moons.py
+
+      - name: Save the new pictures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets
+          git diff --cached --quiet && exit 0
+          git commit -m "Update moons"
+          git pull --rebase origin main
+          git push
