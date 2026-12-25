@@ -11,6 +11,7 @@ I build apps, and I teach computers to see, listen and read.
 
 Every project lights a star in Ophiuchus, picked for what its name means. Three so far.
 
+<p>
 <a href="https://github.com/ReginaKirana/GESTRA"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/gestra-dark.svg">
   <img src="assets/gestra-light.svg" width="100%" alt="GESTRA. Run a Mac with your head, your hands and your voice, in Indonesian. Camera frames never leave the laptop. Its star is Yed Prior, which means hand.">
@@ -23,12 +24,15 @@ Every project lights a star in Ophiuchus, picked for what its name means. Three 
   <source media="(prefers-color-scheme: dark)" srcset="assets/forum-api-dark.svg">
   <img src="assets/forum-api-light.svg" width="100%" alt="forum-api. The backend behind a discussion forum: accounts, threads, replies, likes and rate limits. Written test-first. Its star is Sabik, which means forerunner.">
 </picture></a>
+</p>
 
 ## A year in 13 moons
 
 <p><!-- total -->607<!-- /total --> contributions in the last year. Each row runs from one new moon to the next. The bigger the moon, the more I did that day.</p>
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/moons-dark.svg">
   <img src="assets/moons-light.svg" width="100%" alt="My contributions as 13 rows of moons, one row for each lunar month. This picture updates every day.">
 </picture>
+</p>
