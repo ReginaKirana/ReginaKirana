@@ -6,8 +6,7 @@ Runs once a day from .github/workflows/moons.yml. Needs only Python's standard l
     python3 scripts/update_moons.py --data days.json    draw from a saved file instead
 
 What it changes:
-    assets/moons-dark.svg, assets/moons-light.svg            the calendar
-    assets/card-moons-dark.svg, assets/card-moons-light.svg  the same on its own background
+    assets/moons-dark.svg, assets/moons-light.svg   the calendar
     README.md                                       the contribution total, and the header
     assets/header-moonlit.svg                       only on nights when a full moon is in Ophiuchus
 
@@ -41,8 +40,8 @@ MOONLIT = """
 """.split()
 
 COLORS = {
-    "dark": dict(page="#0d1117", zero="#3B4A6B", dim="#1C2438", earth="#33477A", lit="#EEF2FB", text="#B4C1DC", strong="#EEF2FB"),
-    "light": dict(page="#ffffff", zero="#B3C0DA", dim="#E6EBF5", earth="#C9D4EA", lit="#1B3473", text="#4A6196", strong="#14275A"),
+    "dark": dict(zero="#3B4A6B", dim="#1C2438", earth="#33477A", lit="#EEF2FB", text="#B4C1DC", strong="#EEF2FB"),
+    "light": dict(zero="#B3C0DA", dim="#E6EBF5", earth="#C9D4EA", lit="#1B3473", text="#4A6196", strong="#14275A"),
 }
 MONTHS = "January February March April May June July August September October November December".split()
 
@@ -152,7 +151,6 @@ def lit_part(x, y, r, angle):
 
 
 def calendar(days, today, mode):
-    """The calendar twice: bare for the page itself, and as a card with its own background."""
     c, text = COLORS[mode], Text()
     left, step, row, top, width = 74, 23.3, 25.5, 44, 846
     height = top + ROWS * row + 10
@@ -193,15 +191,9 @@ def calendar(days, today, mode):
     empty = (f'<g fill="none" stroke-linecap="round"><path d="{"".join(unseen)}" stroke="{c["zero"]}" stroke-width="2"/>'
              f'<path d="{"".join(dark)}" stroke="{c["dim"]}" stroke-width="6.2"/></g>'
              f'<path d="{"".join(lit)}" fill="{c["zero"]}"/>')
-    drawing = text.defs() + empty + "".join(body)
-
-    def frame(w, h, inner):
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {num(w)} {num(h)}" width="{num(w)}" '
-                f'height="{num(h)}" role="img" aria-label="Contributions in the last 13 lunar months">{inner}</svg>\n')
-
-    card = (f'<rect width="{width + 64}" height="{num(height + 52)}" rx="7" fill="{c["page"]}"/>'
-            f'<g transform="translate(32 28)">{drawing}</g>')
-    return frame(width, height, drawing), frame(width + 64, height + 52, card)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {num(height)}" width="{width}" '
+            f'height="{num(height)}" role="img" aria-label="Contributions in the last 13 lunar months">'
+            f'{text.defs()}{empty}{"".join(body)}</svg>\n')
 
 
 # ---------- data ----------
@@ -268,9 +260,7 @@ def main():
 
     days, total = read_calendar(answer)
     for mode in COLORS:
-        bare, card = calendar(days, today, mode)
-        (ASSETS / f"moons-{mode}.svg").write_text(bare)
-        (ASSETS / f"card-moons-{mode}.svg").write_text(card)
+        (ASSETS / f"moons-{mode}.svg").write_text(calendar(days, today, mode))
     readme = README.read_text()
     readme = between(readme, "total", f"{total:,}")
     readme = between(readme, "header", header(today))
