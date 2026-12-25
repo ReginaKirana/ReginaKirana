@@ -40,9 +40,10 @@ MOONLIT = """
 """.split()
 
 COLORS = {
-    "dark": dict(zero="#3B4A6B", dim="#1C2438", earth="#33477A", lit="#EEF2FB", text="#B4C1DC", strong="#EEF2FB"),
-    "light": dict(zero="#B3C0DA", dim="#E6EBF5", earth="#C9D4EA", lit="#1B3473", text="#4A6196", strong="#14275A"),
+    "dark": dict(zero="#3B4A6B", dim="#1C2438", earth="#33477A", lit="#EEF2FB", text="#f0f6fc"),
+    "light": dict(zero="#B3C0DA", dim="#E6EBF5", earth="#C9D4EA", lit="#1B3473", text="#1f2328"),
 }
+FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -109,7 +110,7 @@ def num(value):
 
 
 class Text:
-    """Sets text in EB Garamond from saved outlines, so no font has to load."""
+    """Sets the header's date in EB Garamond from saved outlines, so no font has to load."""
 
     def __init__(self):
         self.used = set()
@@ -150,8 +151,13 @@ def lit_part(x, y, r, angle):
             f"A{num(inner)} {r_} 0 0 {second} {num(x)} {top}Z")
 
 
+def word(string, x, y, anchor="start"):
+    """A label in the same font as the text around the picture."""
+    return f'<text x="{num(x)}" y="{num(y)}" text-anchor="{anchor}">{string}</text>'
+
+
 def calendar(days, today, mode):
-    c, text = COLORS[mode], Text()
+    c = COLORS[mode]
     left, step, row, top, width = 74, 23.3, 25.5, 44, 846
     height = top + ROWS * row + 10
     starts = new_moons(today, ROWS)
@@ -161,14 +167,16 @@ def calendar(days, today, mode):
 
     unseen, dark, lit = [], [], []  # days without contributions, drawn in one go
     body = [
-        text.put("new moon", center(0) - 6, 20, 15.5, c["text"]),
-        text.put("full moon", center(14.6), 20, 15.5, c["text"], "middle"),
-        text.put("new moon", center(29) + 6, 20, 15.5, c["text"], "end"),
+        word("starts", 0, 20),
+        word("new moon", center(0) - 6, 20),
+        word("full moon", center(14.6), 20, "middle"),
+        word("new moon", center(29) + 6, 20, "end"),
+        word("total", width - 2, 20, "end"),
     ]
     for i in range(ROWS):
         y = top + row * (i + 0.5)
         start, total = starts[i], 0
-        body.append(text.put(f"{start.day} {MONTHS[start.month - 1][:3]}", 0, y + 5, 15.5, c["text"]))
+        body.append(word(f"{start.day} {MONTHS[start.month - 1][:3]}", 0, y + 5))
         for k in range((starts[i + 1] - start).days):
             day, x = start + timedelta(k), center(k)
             if day < first_day or day > today:
@@ -186,14 +194,14 @@ def calendar(days, today, mode):
                         f'<path d="{lit_part(x, y, r, angle)}" fill="{c["lit"]}"/>'
                         f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(r)}" fill="none" '
                         f'stroke="{c["lit"]}" stroke-width=".9" stroke-opacity=".75"/>')
-        body.append(text.put(str(total), width - 2, y + 5, 17 if total else 15.5,
-                             c["strong"] if total else c["text"], "end"))
+        body.append(word(str(total), width - 2, y + 5, "end"))
     empty = (f'<g fill="none" stroke-linecap="round"><path d="{"".join(unseen)}" stroke="{c["zero"]}" stroke-width="2"/>'
              f'<path d="{"".join(dark)}" stroke="{c["dim"]}" stroke-width="6.2"/></g>'
              f'<path d="{"".join(lit)}" fill="{c["zero"]}"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {num(height)}" width="{width}" '
             f'height="{num(height)}" role="img" aria-label="Contributions in the last 13 lunar months">'
-            f'{text.defs()}{empty}{"".join(body)}</svg>\n')
+            f'{empty}<g font-family="{FONT}" font-size="14" fill="{c["text"]}" '
+            f'style="font-variant-numeric:tabular-nums">{"".join(body)}</g></svg>\n')
 
 
 # ---------- data ----------
