@@ -6,7 +6,8 @@ Runs once a day from .github/workflows/moons.yml. Needs only Python's standard l
     python3 scripts/update_moons.py --data days.json    draw from a saved file instead
 
 What it changes:
-    assets/moons-dark.svg, assets/moons-light.svg   the calendar
+    assets/moons-dark.svg, assets/moons-light.svg            the calendar
+    assets/card-moons-dark.svg, assets/card-moons-light.svg  the same on its own background
     README.md                                       the contribution total, and the header
     assets/header-moonlit.svg                       only on nights when a full moon is in Ophiuchus
 
@@ -40,8 +41,8 @@ MOONLIT = """
 """.split()
 
 COLORS = {
-    "dark": dict(zero="#3B4A6B", dim="#1C2438", earth="#33477A", lit="#EEF2FB", text="#B4C1DC", strong="#EEF2FB"),
-    "light": dict(zero="#B3C0DA", dim="#E6EBF5", earth="#C9D4EA", lit="#1B3473", text="#4A6196", strong="#14275A"),
+    "dark": dict(page="#0d1117", zero="#3B4A6B", dim="#1C2438", earth="#33477A", lit="#EEF2FB", text="#B4C1DC", strong="#EEF2FB"),
+    "light": dict(page="#ffffff", zero="#B3C0DA", dim="#E6EBF5", earth="#C9D4EA", lit="#1B3473", text="#4A6196", strong="#14275A"),
 }
 MONTHS = "January February March April May June July August September October November December".split()
 
@@ -138,19 +139,20 @@ class Text:
         return f"<defs>{shapes}</defs>"
 
 
-def lit_part(x, y, r, angle, fill):
-    """The sunlit part of a moon of radius r."""
+def lit_part(x, y, r, angle):
+    """Outline of the sunlit part of a moon of radius r."""
     waxing = angle < 180
     inner = abs(math.cos(math.radians(angle))) * r
     crescent = angle < 90 or angle > 270
     first = 1 if waxing else 0
     second = (0 if waxing else 1) if crescent else (1 if waxing else 0)
     top, bottom, r_ = num(y - r), num(y + r), num(r)
-    return (f'<path d="M{num(x)} {top}A{r_} {r_} 0 0 {first} {num(x)} {bottom}'
-            f'A{num(inner)} {r_} 0 0 {second} {num(x)} {top}Z" fill="{fill}"/>')
+    return (f"M{num(x)} {top}A{r_} {r_} 0 0 {first} {num(x)} {bottom}"
+            f"A{num(inner)} {r_} 0 0 {second} {num(x)} {top}Z")
 
 
 def calendar(days, today, mode):
+    """The calendar twice: bare for the page itself, and as a card with its own background."""
     c, text = COLORS[mode], Text()
     left, step, row, top, width = 74, 23.3, 25.5, 44, 846
     height = top + ROWS * row + 10
@@ -159,6 +161,7 @@ def calendar(days, today, mode):
     first_day = min(days) if days else today
     center = lambda k: left + step * (k + 0.5)
 
+    unseen, dark, lit = [], [], []  # days without contributions, drawn in one go
     body = [
         text.put("new moon", center(0) - 6, 20, 15.5, c["text"]),
         text.put("full moon", center(14.6), 20, 15.5, c["text"], "middle"),
@@ -171,22 +174,34 @@ def calendar(days, today, mode):
         for k in range((starts[i + 1] - start).days):
             day, x = start + timedelta(k), center(k)
             if day < first_day or day > today:
-                body.append(f'<circle cx="{num(x)}" cy="{num(y)}" r="1" fill="{c["zero"]}"/>')
+                unseen.append(f"M{num(x)} {num(y)}h0")
                 continue
             count = days.get(day, 0)
             total += count
             angle = elongation(datetime(day.year, day.month, day.day, 21, tzinfo=WIB))
-            r = 4 + 7.6 * math.sqrt(count / peak) if count else 3.1
-            disc = f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(r)}" fill="{c["earth"] if count else c["dim"]}"/>'
-            body.append(disc + lit_part(x, y, r, angle, c["lit"] if count else c["zero"]))
-            if count:
-                body.append(f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(r)}" fill="none" '
-                            f'stroke="{c["lit"]}" stroke-width=".9" stroke-opacity=".75"/>')
+            if not count:
+                dark.append(f"M{num(x)} {num(y)}h0")
+                lit.append(lit_part(x, y, 3.1, angle))
+                continue
+            r = 4 + 7.6 * math.sqrt(count / peak)
+            body.append(f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(r)}" fill="{c["earth"]}"/>'
+                        f'<path d="{lit_part(x, y, r, angle)}" fill="{c["lit"]}"/>'
+                        f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(r)}" fill="none" '
+                        f'stroke="{c["lit"]}" stroke-width=".9" stroke-opacity=".75"/>')
         body.append(text.put(str(total), width - 2, y + 5, 17 if total else 15.5,
                              c["strong"] if total else c["text"], "end"))
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {num(height)}" width="{width}" '
-            f'height="{num(height)}" role="img" aria-label="Contributions in the last 13 lunar months">'
-            f'{text.defs()}{"".join(body)}</svg>\n')
+    empty = (f'<g fill="none" stroke-linecap="round"><path d="{"".join(unseen)}" stroke="{c["zero"]}" stroke-width="2"/>'
+             f'<path d="{"".join(dark)}" stroke="{c["dim"]}" stroke-width="6.2"/></g>'
+             f'<path d="{"".join(lit)}" fill="{c["zero"]}"/>')
+    drawing = text.defs() + empty + "".join(body)
+
+    def frame(w, h, inner):
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {num(w)} {num(h)}" width="{num(w)}" '
+                f'height="{num(h)}" role="img" aria-label="Contributions in the last 13 lunar months">{inner}</svg>\n')
+
+    card = (f'<rect width="{width + 64}" height="{num(height + 52)}" rx="7" fill="{c["page"]}"/>'
+            f'<g transform="translate(32 28)">{drawing}</g>')
+    return frame(width, height, drawing), frame(width + 64, height + 52, card)
 
 
 # ---------- data ----------
@@ -253,7 +268,9 @@ def main():
 
     days, total = read_calendar(answer)
     for mode in COLORS:
-        (ASSETS / f"moons-{mode}.svg").write_text(calendar(days, today, mode))
+        bare, card = calendar(days, today, mode)
+        (ASSETS / f"moons-{mode}.svg").write_text(bare)
+        (ASSETS / f"card-moons-{mode}.svg").write_text(card)
     readme = README.read_text()
     readme = between(readme, "total", f"{total:,}")
     readme = between(readme, "header", header(today))
