@@ -31,7 +31,7 @@ Every project lights a star in Ophiuchus, picked for what its name means. Three 
 
 ## A year in 13 moons
 
-<p><!-- total -->607<!-- /total --> contributions in the last year. Each row runs from one new moon to the next. The bigger the moon, the more I did that day.</p>
+<p><!-- total -->613<!-- /total --> contributions in the last year. Each row runs from one new moon to the next. The bigger the moon, the more I did that day.</p>
 
 <p>
 <picture>
